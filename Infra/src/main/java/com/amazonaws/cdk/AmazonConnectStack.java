@@ -6,9 +6,10 @@
 package com.amazonaws.cdk;
 
 
-import io.github.cdklabs.cdknag.NagPackSuppression;
-import io.github.cdklabs.cdknag.NagSuppressions;
 import software.amazon.awscdk.*;
+import software.constructs.IConstruct;
+import software.amazon.awscdk.Validations;
+import software.amazon.awscdk.Acknowledgment;
 import software.amazon.awscdk.customresources.*;
 import software.amazon.awscdk.services.connect.*;
 import software.amazon.awscdk.services.kms.Key;
@@ -255,17 +256,9 @@ public class AmazonConnectStack extends Stack {
 
 
         //CDK NAG Suppression's
-        NagSuppressions.addResourceSuppressionsByPath(this, "/AmazonConnectStack/AWS679f53fac002430cb0da5b7982bd2287/ServiceRole/Resource",
-                List.of(NagPackSuppression.builder()
-                                .id("AwsSolutions-IAM4")
-                                .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                .appliesTo(List.of("Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"))
-                                .build(),
-                        NagPackSuppression.builder()
-                                .id("AwsSolutions-IAM5")
-                                .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                .appliesTo(List.of("Resource::*"))
-                                .build()));
+        acknowledge("/AmazonConnectStack/AWS679f53fac002430cb0da5b7982bd2287/ServiceRole/Resource", "AwsSolutions-IAM4[Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]", "Internal CDK lambda needed to apply bucket notification configurations");
+        acknowledge("/AmazonConnectStack/AWS679f53fac002430cb0da5b7982bd2287/ServiceRole/Resource", "AwsSolutions-IAM5[Resource::*]", "Internal CDK lambda needed to apply bucket notification configurations");
+        acknowledge("/AmazonConnectStack/AWS679f53fac002430cb0da5b7982bd2287/Resource", "AwsSolutions-L1", "Internal CDK AwsCustomResource lambda; its runtime is selected by aws-cdk-lib, not this stack");
 
 //        NagSuppressions.addStackSuppressions(this, List.of(NagPackSuppression.builder()
 //                .id("AwsSolutions-IAM5")
@@ -293,5 +286,14 @@ public class AmazonConnectStack extends Stack {
                 .resourceType(resourceType)
                 .storageType("S3")
                 .build();
+    }
+
+    // cdk-nag v3 removed NagSuppressions: acknowledge findings through CDK's Validations API.
+    private void acknowledge(String path, String id, String reason) {
+        IConstruct target = getNode().findAll().stream()
+                .filter(c -> ("/" + c.getNode().getPath()).equals(path))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Suppression path \"" + path + "\" did not match any resource"));
+        Validations.of(target).acknowledge(Acknowledgment.builder().id(id).reason(reason).build());
     }
 }

@@ -12,7 +12,7 @@ Before getting started, make sure you have the following:
 
 - AWS Account
 - Java Development Kit (JDK) installed on your local machine
-  - Java 11 or later. If missing install Amazon Corretto Java 11 from [here](https://docs.aws.amazon.com/corretto/latest/corretto-11-ug/what-is-corretto-11.html).
+  - Java 25 or later. If missing install Amazon Corretto Java 25 from [here](https://docs.aws.amazon.com/corretto/latest/corretto-25-ug/what-is-corretto-25.html).
     ```shell
     java -version
     ```
