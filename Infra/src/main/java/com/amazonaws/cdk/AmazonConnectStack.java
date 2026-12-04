@@ -266,6 +266,11 @@ public class AmazonConnectStack extends Stack {
                                 .reason("Internal CDK lambda needed to apply bucket notification configurations")
                                 .appliesTo(List.of("Resource::*"))
                                 .build()));
+        NagSuppressions.addResourceSuppressionsByPath(this, "/AmazonConnectStack/AWS679f53fac002430cb0da5b7982bd2287/Resource",
+                List.of(NagPackSuppression.builder()
+                        .id("AwsSolutions-L1")
+                        .reason("Internal CDK AwsCustomResource lambda; its runtime is selected by aws-cdk-lib, not this stack")
+                        .build()));
 
 //        NagSuppressions.addStackSuppressions(this, List.of(NagPackSuppression.builder()
 //                .id("AwsSolutions-IAM5")
